@@ -1,0 +1,353 @@
+{% extends "base.html" %}
+
+{% block title %}{{ translations.account }} - {{ translations.site_title }}{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+                {{ translations.account }}
+            </h1>
+            <p class="text-gray-600 dark:text-gray-400">
+                Welcome back, {{ current_user.username }}
+            </p>
+        </div>
+        
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="p-2 bg-blue-100 dark:bg-blue-900 rounded-lg">
+                        <svg class="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ translations.favorites }}</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ stats.total_favorites }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="p-2 bg-green-100 dark:bg-green-900 rounded-lg">
+                        <svg class="w-6 h-6 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ translations.history }}</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ stats.total_watched }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="p-2 bg-yellow-100 dark:bg-yellow-900 rounded-lg">
+                        <svg class="w-6 h-6 text-yellow-600 dark:text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ translations.tokens }}</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ stats.total_tokens }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="p-2 {% if stats.is_premium %}bg-purple-100 dark:bg-purple-900{% else %}bg-gray-100 dark:bg-gray-700{% endif %} rounded-lg">
+                        <svg class="w-6 h-6 {% if stats.is_premium %}text-purple-600 dark:text-purple-400{% else %}text-gray-600 dark:text-gray-400{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ translations.premium }}</p>
+                        <p class="text-2xl font-bold {% if stats.is_premium %}text-purple-600 dark:text-purple-400{% else %}text-gray-900 dark:text-white{% endif %}">
+                            {% if stats.is_premium %}Active{% else %}Inactive{% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Account Actions -->
+        {% if not stats.is_premium %}
+        <div class="bg-gradient-to-r from-purple-600 to-purple-800 rounded-2xl p-6 text-white mb-8">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-xl font-bold mb-2">Upgrade to Premium</h3>
+                    <p class="opacity-90">Get access to exclusive premium content and features</p>
+                </div>
+                <a href="{{ url_for('upgrade_to_premium') }}" class="bg-white text-purple-600 px-6 py-3 rounded-lg font-bold hover:bg-gray-100 transition-colors">
+                    {{ translations.upgrade_to_premium }}
+                </a>
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Tabs -->
+        <div class="mb-6">
+            <div class="border-b border-gray-200 dark:border-gray-700">
+                <nav class="-mb-px flex space-x-8">
+                    <a href="#favorites" class="tab-link py-2 px-1 border-b-2 border-red-500 font-medium text-sm text-red-600 dark:text-red-400">
+                        {{ translations.favorites }}
+                    </a>
+                    <a href="#history" class="tab-link py-2 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300">
+                        {{ translations.history }}
+                    </a>
+                    <a href="#tokens" class="tab-link py-2 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300">
+                        {{ translations.tokens }}
+                    </a>
+                    <a href="#settings" class="tab-link py-2 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300">
+                        {{ translations.settings }}
+                    </a>
+                </nav>
+            </div>
+        </div>
+        
+        <!-- Favorites Tab -->
+        <div id="favorites" class="tab-content">
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+                    {{ translations.favorites }}
+                </h3>
+                
+                {% if favorites %}
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {% for video in favorites %}
+                    <div class="video-card bg-gray-50 dark:bg-gray-700 rounded-lg overflow-hidden">
+                        <a href="{{ url_for('video_detail', video_id=video.id) }}" class="block">
+                            <div class="video-thumbnail">
+                                {% if video.thumbnail %}
+                                <img src="{{ url_for('static', filename='thumbnails/' + video.thumbnail) }}" 
+                                     alt="{{ video.title }}" loading="lazy">
+                                {% else %}
+                                <div class="w-full h-full bg-gray-200 dark:bg-gray-600 flex items-center justify-center">
+                                    <svg class="w-12 h-12 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M8 5v14l11-7z"/>
+                                    </svg>
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="p-3">
+                                <h4 class="font-medium text-gray-900 dark:text-white mb-1 line-clamp-1">
+                                    {{ video.title }}
+                                </h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">
+                                    {{ video.views }} {{ translations.views }}
+                                </p>
+                            </div>
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-12">
+                    <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                    </svg>
+                    <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">{{ translations.no_favorites }}</h3>
+                    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                        Start adding videos to your favorites to see them here.
+                    </p>
+                    <div class="mt-4">
+                        <a href="{{ url_for('videos') }}" class="btn-primary">
+                            {{ translations.videos }}
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- History Tab -->
+        <div id="history" class="tab-content hidden">
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+                    {{ translations.history }}
+                </h3>
+                
+                {% if history %}
+                <div class="space-y-4">
+                    {% for video in history %}
+                    <div class="flex items-center space-x-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                        <div class="flex-shrink-0">
+                            <div class="w-20 h-12 bg-gray-200 dark:bg-gray-600 rounded overflow-hidden">
+                                {% if video.thumbnail %}
+                                <img src="{{ url_for('static', filename='thumbnails/' + video.thumbnail) }}" 
+                                     alt="{{ video.title }}" class="w-full h-full object-cover">
+                                {% else %}
+                                <div class="w-full h-full flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M8 5v14l11-7z"/>
+                                    </svg>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="flex-1 min-w-0">
+                            <a href="{{ url_for('video_detail', video_id=video.id) }}" class="block">
+                                <p class="text-sm font-medium text-gray-900 dark:text-white truncate">
+                                    {{ video.title }}
+                                </p>
+                                <p class="text-sm text-gray-500 dark:text-gray-400">
+                                    Watched {{ video.watched_at }}
+                                </p>
+                            </a>
+                        </div>
+                        
+                        <div class="flex-shrink-0 text-sm text-gray-500 dark:text-gray-400">
+                            {{ video.watch_duration }}s watched
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-12">
+                    <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">{{ translations.no_history }}</h3>
+                    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                        Your watch history will appear here as you watch videos.
+                    </p>
+                    <div class="mt-4">
+                        <a href="{{ url_for('videos') }}" class="btn-primary">
+                            {{ translations.videos }}
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Tokens Tab -->
+        <div id="tokens" class="tab-content hidden">
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                        {{ translations.tokens_balance }}: {{ stats.total_tokens }}
+                    </h3>
+                    <a href="{{ url_for('buy_tokens') }}" class="btn-primary">
+                        {{ translations.buy_tokens }}
+                    </a>
+                </div>
+                
+                <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                    <h4 class="font-medium text-gray-900 dark:text-white mb-2">Token Usage</h4>
+                    <ul class="text-sm text-gray-600 dark:text-gray-400 space-y-1">
+                        <li>• 100 tokens = $1.00 USD</li>
+                        <li>• Premium video downloads cost 100 tokens each</li>
+                        <li>• Tokens never expire</li>
+                        <li>• Purchase with Monero (XMR) for privacy</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Settings Tab -->
+        <div id="settings" class="tab-content hidden">
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+                    {{ translations.settings }}
+                </h3>
+                
+                <div class="space-y-6">
+                    <div>
+                        <h4 class="font-medium text-gray-900 dark:text-white mb-2">{{ translations.language }}</h4>
+                        <select class="form-input max-w-xs">
+                            {% for code, name in languages.items() %}
+                            <option value="{{ code }}" {% if code == current_lang %}selected{% endif %}>
+                                {{ name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <h4 class="font-medium text-gray-900 dark:text-white mb-2">Theme</h4>
+                        <div class="flex space-x-4">
+                            <button class="btn-secondary" onclick="setTheme('light')">
+                                {{ translations.light_mode }}
+                            </button>
+                            <button class="btn-secondary" onclick="setTheme('dark')">
+                                {{ translations.dark_mode }}
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h4 class="font-medium text-gray-900 dark:text-white mb-2">Account Actions</h4>
+                        <div class="space-y-2">
+                            <a href="{{ url_for('support') }}" class="btn-secondary block text-center">
+                                {{ translations.contact_support }}
+                            </a>
+                            <button class="btn-secondary" onclick="exportData()">
+                                Export My Data
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Tab switching functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        const tabLinks = document.querySelectorAll('.tab-link');
+        const tabContents = document.querySelectorAll('.tab-content');
+        
+        tabLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Remove active class from all tabs
+                tabLinks.forEach(l => {
+                    l.classList.remove('border-red-500', 'text-red-600', 'dark:text-red-400');
+                    l.classList.add('border-transparent', 'text-gray-500', 'dark:text-gray-400');
+                });
+                
+                // Hide all tab contents
+                tabContents.forEach(content => {
+                    content.classList.add('hidden');
+                });
+                
+                // Activate clicked tab
+                this.classList.remove('border-transparent', 'text-gray-500', 'dark:text-gray-400');
+                this.classList.add('border-red-500', 'text-red-600', 'dark:text-red-400');
+                
+                // Show corresponding content
+                const targetId = this.getAttribute('href').substring(1);
+                const targetContent = document.getElementById(targetId);
+                if (targetContent) {
+                    targetContent.classList.remove('hidden');
+                }
+            });
+        });
+    });
+    
+    function setTheme(theme) {
+        if (theme === 'dark') {
+            document.body.classList.add('dark');
+            localStorage.setItem('theme', 'dark');
+        } else {
+            document.body.classList.remove('dark');
+            localStorage.setItem('theme', 'light');
+        }
+    }
+    
+    function exportData() {
+        alert('Data export functionality would be implemented here');
+    }
+</script>
+{% endblock %}

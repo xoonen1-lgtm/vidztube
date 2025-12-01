@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+
+{% block title %}{{ video.title }} - {{ translations.site_title }}{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-6xl mx-auto">
+        <!-- Video Player -->
+        <div class="mb-8">
+            <div class="bg-black rounded-lg overflow-hidden mb-4">
+                <div class="aspect-video flex items-center justify-center">
+                    {% if video.is_premium and not current_user.is_premium %}
+                    <div class="text-center text-white">
+                        <svg class="mx-auto h-16 w-16 text-red-500 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                        </svg>
+                        <h3 class="text-xl font-bold mb-2">{{ translations.premium_required }}</h3>
+                        <p class="mb-4">{{ translations.premium_content }}</p>
+                        <a href="{{ url_for('upgrade_to_premium') }}" class="btn-primary">
+                            {{ translations.upgrade_to_premium }}
+                        </a>
+                    </div>
+                    {% else %}
+                    <video controls class="w-full h-full" preload="metadata">
+                        <source src="{{ url_for('static', filename='videos/' + video.filename) }}" type="video/mp4">
+                        <p class="text-white">Your browser does not support the video tag.</p>
+                    </video>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Video Info -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex-1">
+                        <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+                            {{ video.title }}
+                        </h1>
+                        
+                        {% if video.is_premium %}
+                        <div class="flex items-center mb-2">
+                            <span class="premium-badge mr-2">{{ translations.premium }}</span>
+                            {% if current_user and current_user.is_premium %}
+                            <span class="text-sm text-green-600 dark:text-green-400">
+                                ✓ You have access
+                            </span>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                        
+                        <div class="flex items-center space-x-4 text-sm text-gray-600 dark:text-gray-400">
+                            <span>{{ video.views }} {{ translations.views }}</span>
+                            <span>{{ video.created_at }}</span>
+                            {% if video.duration %}
+                            <span>{{ video.duration // 3600 }}:{{ (video.duration % 3600) // 60 }}:{{ video.duration % 60 }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2">
+                        <!-- Favorite Button -->
+                        {% if current_user %}
+                        <form action="{{ url_for('toggle_favorite', video_id=video.id) }}" method="POST" class="inline">
+                            <button type="submit" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                                {% if is_favorited %}
+                                <svg class="w-6 h-6 text-red-500" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                                </svg>
+                                {% else %}
+                                <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                                </svg>
+                                {% endif %}
+                            </button>
+                        </form>
+                        {% endif %}
+                        
+                        <!-- Download Button -->
+                        {% if video.is_premium and current_user and current_user.is_premium %}
+                        <a href="{{ url_for('download_video', video_id=video.id) }}" 
+                           class="btn-primary">
+                            {{ translations.download }}
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                {% if video.description %}
+                <div class="mb-4">
+                    <h3 class="font-semibold text-gray-900 dark:text-white mb-2">{{ translations.description }}</h3>
+                    <p class="text-gray-600 dark:text-gray-400">{{ video.description }}</p>
+                </div>
+                {% endif %}
+                
+                <!-- Tags -->
+                {% if tags %}
+                <div class="mb-4">
+                    <h3 class="font-semibold text-gray-900 dark:text-white mb-2">{{ translations.tags }}</h3>
+                    <div class="flex flex-wrap gap-2">
+                        {% for tag in tags %}
+                        <a href="{{ url_for('videos') }}?tags={{ tag.tag_name }}" 
+                           class="inline-block bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-3 py-1 rounded-full text-sm hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                            #{{ tag.tag_name }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Rating -->
+                {% if video.is_premium and current_user and current_user.is_premium %}
+                <div class="border-t border-gray-200 dark:border-gray-700 pt-4">
+                    <h3 class="font-semibold text-gray-900 dark:text-white mb-2">{{ translations.rating }}</h3>
+                    <div class="flex items-center space-x-4">
+                        <div class="flex items-center space-x-1">
+                            {% for i in range(1, 6) %}
+                            <button type="button" onclick="rateVideo({{ i }})" 
+                                    class="text-2xl {% if user_rating and i <= user_rating %}text-yellow-400{% else %}text-gray-300{% endif %} hover:text-yellow-400 transition-colors">
+                                ★
+                            </button>
+                            {% endfor %}
+                        </div>
+                        <span class="text-sm text-gray-600 dark:text-gray-400">
+                            {% if video.avg_rating %}
+                            {{ "%.1f"|format(video.avg_rating) }} average from {{ video.rating_count }} ratings
+                            {% else %}
+                            No ratings yet
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Comments Section -->
+        {% if video.is_premium and current_user and current_user.is_premium %}
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+                {{ translations.comments }} ({{ comments | length }})
+            </h3>
+            
+            <!-- Add Comment Form -->
+            <form action="#" method="POST" class="mb-6">
+                <div class="flex space-x-4">
+                    <div class="flex-shrink-0">
+                        <div class="w-10 h-10 bg-red-600 rounded-full flex items-center justify-center">
+                            <span class="text-white font-bold text-sm">{{ current_user.username[0].upper() }}</span>
+                        </div>
+                    </div>
+                    <div class="flex-1">
+                        <textarea name="content" rows="3" 
+                                  class="form-input" 
+                                  placeholder="{{ translations.comment }}..."></textarea>
+                        <div class="mt-2 flex justify-end">
+                            <button type="submit" class="btn-primary">
+                                {{ translations.post_comment }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+            
+            <!-- Comments List -->
+            {% if comments %}
+            <div class="space-y-4">
+                {% for comment in comments %}
+                <div class="flex space-x-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                    <div class="flex-shrink-0">
+                        <div class="w-8 h-8 bg-red-600 rounded-full flex items-center justify-center">
+                            <span class="text-white font-bold text-xs">{{ comment.username[0].upper() }}</span>
+                        </div>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-center space-x-2 mb-1">
+                            <span class="font-medium text-gray-900 dark:text-white">{{ comment.username }}</span>
+                            <span class="text-sm text-gray-500 dark:text-gray-400">{{ comment.created_at }}</span>
+                            {% if comment.is_edited %}
+                            <span class="text-xs text-gray-500 dark:text-gray-400">(edited)</span>
+                            {% endif %}
+                        </div>
+                        <p class="text-gray-700 dark:text-gray-300">{{ comment.content }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-8">
+                <p class="text-gray-500 dark:text-gray-400">
+                    No comments yet. Be the first to comment!
+                </p>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+        
+        <!-- Related Videos -->
+        <div class="mt-8">
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">
+                Related Videos
+            </h2>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- This would show related videos -->
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 text-center">
+                    <p class="text-gray-500 dark:text-gray-400">Related videos would appear here</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function rateVideo(rating) {
+        // Simple rating submission without JavaScript
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '{{ url_for('rate_video', video_id=video.id) }}';
+        
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'rating';
+        input.value = rating;
+        
+        form.appendChild(input);
+        document.body.appendChild(form);
+        form.submit();
+    }
+</script>
+{% endblock %}

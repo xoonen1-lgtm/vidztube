@@ -1,0 +1,44 @@
+# VIDZTUBE Python Dependencies
+# Install with: pip install -r requirements.txt
+
+# Core Framework
+Flask==2.3.3
+Werkzeug==2.3.7
+Jinja2==3.1.2
+
+# Web Server
+gunicorn==21.2.0
+
+# Database
+sqlalchemy==2.0.21
+flask-sqlalchemy==3.0.5
+
+# Cryptography and Security
+cryptography==41.0.4
+python-dateutil==2.8.2
+
+# Image Processing
+Pillow==10.0.1
+
+# HTTP Requests
+requests==2.31.0
+urllib3==2.0.5
+
+# Monero Integration (optional)
+# monero==0.1.0  # Install separately if needed
+
+# Configuration Management
+python-dotenv==1.0.0
+
+# Validation and Utilities
+email-validator==2.0.0
+
+# Development Tools (optional)
+# pytest==7.4.2
+# pytest-flask==1.2.0
+# black==23.9.1
+# flake8==6.1.0
+
+# Production Server
+gevent==23.9.1
+greenlet==2.0.2

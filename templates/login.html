@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}{{ translations.login }} - {{ translations.site_title }}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full space-y-8">
+        <div>
+            <div class="mx-auto h-12 w-12 bg-red-600 rounded-lg flex items-center justify-center">
+                <span class="text-white font-bold text-2xl">V</span>
+            </div>
+            <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900 dark:text-white">
+                {{ translations.login }}
+            </h2>
+            <p class="mt-2 text-center text-sm text-gray-600 dark:text-gray-400">
+                {{ translations.dont_have_account }}
+                <a href="{{ url_for('register') }}" class="font-medium text-red-600 hover:text-red-500">
+                    {{ translations.create_account }}
+                </a>
+            </p>
+        </div>
+        
+        <form class="mt-8 space-y-6" action="{{ url_for('login') }}" method="POST">
+            <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
+            
+            <div class="rounded-md shadow-sm -space-y-px">
+                <div>
+                    <label for="username" class="sr-only">{{ translations.username }}</label>
+                    <input id="username" name="username" type="text" required 
+                           class="form-input rounded-t-md" 
+                           placeholder="{{ translations.username }}">
+                </div>
+                <div>
+                    <label for="password" class="sr-only">{{ translations.password }}</label>
+                    <input id="password" name="password" type="password" required 
+                           class="form-input rounded-b-md" 
+                           placeholder="{{ translations.password }}">
+                </div>
+            </div>
+            
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <input id="remember-me" name="remember-me" type="checkbox" 
+                           class="h-4 w-4 text-red-600 focus:ring-red-500 border-gray-300 rounded">
+                    <label for="remember-me" class="ml-2 block text-sm text-gray-900 dark:text-gray-300">
+                        {{ translations.remember_me }}
+                    </label>
+                </div>
+                
+                <div class="text-sm">
+                    <a href="#" class="font-medium text-red-600 hover:text-red-500">
+                        {{ translations.forgot_password }}
+                    </a>
+                </div>
+            </div>
+            
+            <div>
+                <button type="submit" class="btn-primary w-full">
+                    {{ translations.login }}
+                </button>
+            </div>
+        </form>
+        
+        <!-- Demo Credentials -->
+        <div class="mt-6 bg-blue-50 dark:bg-blue-900 border border-blue-200 dark:border-blue-700 rounded-lg p-4">
+            <h3 class="text-sm font-medium text-blue-800 dark:text-blue-200 mb-2">
+                Demo Accounts
+            </h3>
+            <div class="text-sm text-blue-700 dark:text-blue-300 space-y-1">
+                <p><strong>Regular User:</strong> demo / demo123</p>
+                <p><strong>Premium User:</strong> premium / premium123</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+
+{% block title %}{{ translations.videos }} - {{ translations.site_title }}{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+                {% if filters.search %}
+                {{ translations.search_results }}: "{{ filters.search }}"
+                {% elif filters.category %}
+                {{ categories | selectattr('slug', 'equalto', filters.category) | map(attribute='name') | first }}
+                {% else %}
+                {{ translations.videos }}
+                {% endif %}
+            </h1>
+            
+            {% if pagination.total_videos > 0 %}
+            <p class="text-gray-600 dark:text-gray-400">
+                {{ pagination.total_videos }} videos found
+            </p>
+            {% endif %}
+        </div>
+        
+        <!-- Filters -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-8">
+            <form action="{{ url_for('videos') }}" method="GET" class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <!-- Search -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                            {{ translations.search }}
+                        </label>
+                        <input type="text" name="search" value="{{ filters.search or '' }}" 
+                               class="form-input" placeholder="{{ translations.search }}...">
+                    </div>
+                    
+                    <!-- Category Filter -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                            {{ translations.filter_by_category }}
+                        </label>
+                        <select name="category" class="form-input">
+                            <option value="">{{ translations.all_categories }}</option>
+                            {% for category in categories %}
+                            <option value="{{ category.slug }}" {% if filters.category == category.slug %}selected{% endif %}>
+                                {{ category.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <!-- Tags Filter -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                            {{ translations.filter_by_tags }}
+                        </label>
+                        <input type="text" name="tags" value="{{ filters.tags or '' }}" 
+                               class="form-input" placeholder="{{ translations.tags }}...">
+                    </div>
+                    
+                    <!-- Sort -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                            {{ translations.sort_by }}
+                        </label>
+                        <select name="sort" class="form-input">
+                            <option value="newest" {% if filters.sort == 'newest' %}selected{% endif %}>
+                                {{ translations.newest }}
+                            </option>
+                            <option value="oldest" {% if filters.sort == 'oldest' %}selected{% endif %}>
+                                {{ translations.oldest }}
+                            </option>
+                            <option value="most_viewed" {% if filters.sort == 'most_viewed' %}selected{% endif %}>
+                                {{ translations.most_viewed }}
+                            </option>
+                            <option value="highest_rated" {% if filters.sort == 'highest_rated' %}selected{% endif %}>
+                                {{ translations.highest_rated }}
+                            </option>
+                            <option value="longest" {% if filters.sort == 'longest' %}selected{% endif %}>
+                                {{ translations.longest }}
+                            </option>
+                            <option value="shortest" {% if filters.sort == 'shortest' %}selected{% endif %}>
+                                {{ translations.shortest }}
+                            </option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="flex items-center justify-between">
+                    <div class="flex space-x-2">
+                        <label class="flex items-center">
+                            <input type="checkbox" name="free" value="true" {% if request.args.get('free') %}checked{% endif %}
+                                   class="rounded border-gray-300 text-red-600 focus:ring-red-500">
+                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">{{ translations.free_videos }}</span>
+                        </label>
+                        
+                        {% if current_user and current_user.is_premium %}
+                        <label class="flex items-center">
+                            <input type="checkbox" name="premium" value="true" {% if request.args.get('premium') %}checked{% endif %}
+                                   class="rounded border-gray-300 text-red-600 focus:ring-red-500">
+                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">{{ translations.premium_videos }}</span>
+                        </label>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="flex space-x-2">
+                        <button type="submit" class="btn-primary">
+                            {{ translations.search }}
+                        </button>
+                        <a href="{{ url_for('videos') }}" class="btn-secondary">
+                            Clear
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Videos Grid -->
+        {% if videos %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-8">
+            {% for video in videos %}
+            <div class="video-card bg-white dark:bg-gray-800 rounded-lg shadow-lg overflow-hidden">
+                <a href="{{ url_for('video_detail', video_id=video.id) }}" class="block">
+                    <div class="video-thumbnail">
+                        {% if video.thumbnail %}
+                        <img src="{{ url_for('static', filename='thumbnails/' + video.thumbnail) }}" 
+                             alt="{{ video.title }}" loading="lazy">
+                        {% else %}
+                        <div class="w-full h-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center">
+                            <svg class="w-16 h-16 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z"/>
+                            </svg>
+                        </div>
+                        {% endif %}
+                        {% if video.duration %}
+                        <span class="video-duration">{{ video.duration // 3600 }}:{{ (video.duration % 3600) // 60 }}:{{ video.duration % 60 }}</span>
+                        {% endif %}
+                        
+                        {% if video.is_premium %}
+                        <div class="absolute top-2 left-2">
+                            <span class="premium-badge">{{ translations.premium }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="p-4">
+                        <h3 class="font-semibold text-gray-900 dark:text-white mb-2 line-clamp-2">
+                            {{ video.title }}
+                        </h3>
+                        
+                        {% if video.description %}
+                        <p class="text-gray-600 dark:text-gray-400 text-sm mb-3 line-clamp-2">
+                            {{ video.description }}
+                        </p>
+                        {% endif %}
+                        
+                        <div class="flex items-center justify-between text-sm text-gray-500 dark:text-gray-400 mb-2">
+                            <span>{{ video.views }} {{ translations.views }}</span>
+                            <span>{{ video.created_at }}</span>
+                        </div>
+                        
+                        {% if video.avg_rating %}
+                        <div class="flex items-center mb-2">
+                            <div class="rating-stars">
+                                {% for i in range(1, 6) %}
+                                {% if i <= video.avg_rating %}
+                                ★
+                                {% else %}
+                                <span class="rating-stars empty">★</span>
+                                {% endif %}
+                                {% endfor %}
+                            </div>
+                            <span class="ml-1 text-sm text-gray-500">({{ video.rating_count }})</span>
+                        </div>
+                        {% endif %}
+                        
+                        {% if video.category_name %}
+                        <div class="mt-2">
+                            <span class="inline-block bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-2 py-1 rounded text-xs">
+                                {{ video.category_name }}
+                            </span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Pagination -->
+        {% if pagination.total_pages > 1 %}
+        <div class="flex items-center justify-between">
+            <div class="text-sm text-gray-700 dark:text-gray-300">
+                Showing page {{ pagination.page }} of {{ pagination.total_pages }}
+            </div>
+            
+            <div class="flex space-x-2">
+                {% if pagination.page > 1 %}
+                <a href="{{ url_for('videos', page=pagination.page-1, **filters) }}" 
+                   class="btn-secondary">
+                    Previous
+                </a>
+                {% endif %}
+                
+                {% if pagination.page < pagination.total_pages %}
+                <a href="{{ url_for('videos', page=pagination.page+1, **filters) }}" 
+                   class="btn-primary">
+                    Next
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+        
+        {% else %}
+        <!-- No Results -->
+        <div class="text-center py-12">
+            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+            <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">{{ translations.no_results }}</h3>
+            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                Try adjusting your search terms or filters.
+            </p>
+            <div class="mt-4">
+                <a href="{{ url_for('videos') }}" class="btn-primary">
+                    Clear Filters
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
